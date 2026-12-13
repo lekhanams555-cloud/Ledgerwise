@@ -1,4 +1,4 @@
-Smart financial literacy hub and 50/30/20 monthly budget planner with daily expense tracking, savings goal pacing, interactive money simulators, and English / Kannada / Hindi language support.
+Smart financial literacy hub and 50/30/20 monthly budget planner with daily expense tracking, savings goal pacing, interactive money simulators, and English / Kannada / Hindi languages support.
 # Ledgerwise — Smart Financial Literacy & Budget Planner
 
 A public-friendly personal finance workspace and interactive financial literacy platform built to help individuals plan monthly budgets, track daily spending, achieve savings goals, and learn core money management concepts.
