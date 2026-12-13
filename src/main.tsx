@@ -6,15 +6,28 @@ import {LanguageProvider} from './i18n/LanguageContext';
 import './index.css';
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  try {
-    registerSW({
-      immediate: true,
-      onRegisterError(err) {
-        console.warn('Service worker registration skipped:', err);
-      },
-    });
-  } catch (err) {
-    console.warn('Service worker initialization skipped:', err);
+  if (import.meta.env.PROD) {
+    try {
+      registerSW({
+        immediate: true,
+        onRegisterError(err) {
+          console.warn('Service worker registration skipped:', err);
+        },
+      });
+    } catch (err) {
+      console.warn('Service worker initialization skipped:', err);
+    }
+  } else {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) =>
+        Promise.all(
+          registrations
+            .filter((reg) => reg.active?.scriptURL.includes('dev-sw.js'))
+            .map((reg) => reg.unregister()),
+        ),
+      )
+      .catch(() => {});
   }
 }
 
