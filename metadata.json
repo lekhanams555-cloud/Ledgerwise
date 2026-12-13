@@ -1,0 +1,6 @@
+{
+  "name": "Ledgerwise",
+  "description": "Smart financial literacy hub, monthly budget planner, daily expense tracker, and savings goals organizer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
