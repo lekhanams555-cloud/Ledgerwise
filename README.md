@@ -3,7 +3,7 @@ Smart financial literacy hub and 50/30/20 monthly budget planner with daily expe
 
 A public-friendly personal finance workspace and interactive financial literacy platform built to help individuals plan monthly budgets, track daily spending, achieve savings goals, and learn core money management concepts.
 
-**Live App:** https://your-vercel-link.vercel.app
+**Live App:** https://ledgerwise-rwnd.vercel.app
 
 ## Features
 
