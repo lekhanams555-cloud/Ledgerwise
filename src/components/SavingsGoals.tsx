@@ -1,5 +1,6 @@
 import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import React, { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { CurrencyCode, GoalCategory, SavingsGoal } from '../types/finance';
 import { calculateGoalMetrics, formatMoney } from '../utils/financeMath';
 
@@ -20,6 +21,7 @@ export function SavingsGoals({
   onContributeGoal,
   onDeleteGoal,
 }: SavingsGoalsProps) {
+  const { t } = useLanguage();
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<GoalCategory>('Milestone');
@@ -47,15 +49,15 @@ export function SavingsGoals({
     const cAmt = Number(currentAmount) || 0;
     const rate = Number(apy) || 0;
     if (!title.trim()) {
-      setFormError('Give your savings goal a clear name.');
+      setFormError(t.goals.errTitle);
       return;
     }
     if (!Number.isFinite(tAmt) || tAmt <= 0) {
-      setFormError('Target amount must be greater than zero.');
+      setFormError(t.goals.errTarget);
       return;
     }
     if (!targetDate) {
-      setFormError('Select a target completion date.');
+      setFormError(t.goals.errDate);
       return;
     }
     onAddGoal({
@@ -82,11 +84,9 @@ export function SavingsGoals({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Savings Goals Planner
+            {t.goals.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Set target milestones, factor in high-yield APY, and log incremental deposits.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">{t.goals.subtitle}</p>
         </div>
 
         <button
@@ -95,26 +95,26 @@ export function SavingsGoals({
           className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap shrink-0"
         >
           <Plus className="h-4 w-4" />
-          {showCreate ? 'Close Form' : 'New Savings Goal'}
+          {showCreate ? t.goals.closeForm : t.goals.newGoal}
         </button>
       </div>
 
       {/* Summary Strip */}
       <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-500">Active Goals</p>
+          <p className="text-xs font-medium text-slate-500">{t.goals.activeGoals}</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900">
             {goals.length}
           </p>
         </div>
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-500">Total Saved Across Goals</p>
+          <p className="text-xs font-medium text-slate-500">{t.goals.totalSaved}</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900">
             {formatMoney(totalSaved, currency)}
           </p>
         </div>
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-500">Combined Target</p>
+          <p className="text-xs font-medium text-slate-500">{t.goals.combinedTarget}</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-slate-900">
             {formatMoney(totalTarget, currency)}
           </p>
@@ -125,7 +125,7 @@ export function SavingsGoals({
       {showCreate && (
         <form onSubmit={handleCreate} className="rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="font-display text-base font-semibold text-slate-900">
-            Create a New Savings Goal
+            {t.goals.createTitle}
           </h2>
           {formError && (
             <p role="alert" className="mt-2 text-xs font-medium text-red-700">
@@ -136,21 +136,21 @@ export function SavingsGoals({
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
             <div className="lg:col-span-2">
               <label htmlFor="goal-title" className="block text-xs font-medium text-slate-600">
-                Goal Name
+                {t.goals.goalName}
               </label>
               <input
                 id="goal-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., 6-Month Emergency Reserve"
+                placeholder={t.goals.goalPlaceholder}
                 className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
               />
             </div>
 
             <div>
               <label htmlFor="goal-cat" className="block text-xs font-medium text-slate-600">
-                Type
+                {t.goals.type}
               </label>
               <select
                 id="goal-cat"
@@ -160,7 +160,7 @@ export function SavingsGoals({
               >
                 {GOAL_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {t.goals.types[c]}
                   </option>
                 ))}
               </select>
@@ -168,7 +168,7 @@ export function SavingsGoals({
 
             <div>
               <label htmlFor="goal-target" className="block text-xs font-medium text-slate-600">
-                Target ({currency})
+                {t.goals.target} ({currency})
               </label>
               <input
                 id="goal-target"
@@ -182,7 +182,7 @@ export function SavingsGoals({
 
             <div>
               <label htmlFor="goal-current" className="block text-xs font-medium text-slate-600">
-                Starting Saved
+                {t.goals.startingSaved}
               </label>
               <input
                 id="goal-current"
@@ -196,7 +196,7 @@ export function SavingsGoals({
 
             <div>
               <label htmlFor="goal-date" className="block text-xs font-medium text-slate-600">
-                Target Date
+                {t.goals.targetDate}
               </label>
               <input
                 id="goal-date"
@@ -209,9 +209,9 @@ export function SavingsGoals({
           </div>
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-            <div className="w-40">
+            <div className="w-44">
               <label htmlFor="goal-apy" className="block text-xs font-medium text-slate-600">
-                Expected APY (%)
+                {t.goals.expectedApy}
               </label>
               <input
                 id="goal-apy"
@@ -229,7 +229,7 @@ export function SavingsGoals({
               type="submit"
               className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
             >
-              Save Goal
+              {t.goals.saveGoal}
             </button>
           </div>
         </form>
@@ -238,18 +238,15 @@ export function SavingsGoals({
       {/* Goals Grid */}
       {goals.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
-          <p className="text-sm font-medium text-slate-900">No savings goals configured</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Create an emergency fund, milestone savings target, or debt payoff plan to calculate
-            your monthly pace.
-          </p>
+          <p className="text-sm font-medium text-slate-900">{t.goals.emptyTitle}</p>
+          <p className="mt-1 text-xs text-slate-500">{t.goals.emptyDesc}</p>
           <button
             type="button"
             onClick={() => setShowCreate(true)}
             className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800"
           >
             <Plus className="h-3.5 w-3.5" />
-            Create First Goal
+            {t.goals.createFirst}
           </button>
         </div>
       ) : (
@@ -272,7 +269,7 @@ export function SavingsGoals({
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs text-slate-500">
-                        {goal.category} · Target {goal.targetDate} · {goal.apy}% APY
+                        {t.goals.types[goal.category]} · {goal.targetDate} · {goal.apy}% APY
                       </p>
                       <h3 className="mt-1 font-display text-lg font-semibold text-slate-900">
                         {goal.title}
@@ -294,7 +291,7 @@ export function SavingsGoals({
                       {formatMoney(goal.currentAmount, currency)}
                     </span>
                     <span className="font-mono text-xs tabular-nums text-slate-500">
-                      of {formatMoney(goal.targetAmount, currency)} ({Math.round(metrics.progressPct)}%)
+                      {formatMoney(goal.targetAmount, currency)} ({Math.round(metrics.progressPct)}%)
                     </span>
                   </div>
 
@@ -309,19 +306,19 @@ export function SavingsGoals({
                     {metrics.isComplete ? (
                       <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        Goal reached
+                        {t.goals.goalReached}
                       </span>
                     ) : (
                       <span>
-                        Required pace:{' '}
+                        {t.goals.requiredPace}{' '}
                         <strong className="font-mono tabular-nums text-slate-900">
-                          {formatMoney(metrics.requiredMonthly, currency)}/mo
+                          {formatMoney(metrics.requiredMonthly, currency)}/{t.goals.mo}
                         </strong>{' '}
-                        for {metrics.monthsRemaining} mo
+                        ({metrics.monthsRemaining} {t.goals.mo})
                       </span>
                     )}
                     <span className="font-mono tabular-nums">
-                      {formatMoney(metrics.remaining, currency)} left
+                      {formatMoney(metrics.remaining, currency)} {t.goals.left}
                     </span>
                   </div>
                 </div>
@@ -345,14 +342,14 @@ export function SavingsGoals({
                           onClick={() => handleDepositSubmit(goal.id)}
                           className="rounded-lg bg-teal-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
                         >
-                          Confirm Deposit
+                          {t.goals.confirmDeposit}
                         </button>
                         <button
                           type="button"
                           onClick={() => setActiveDepositId(null)}
                           className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
                         >
-                          Cancel
+                          {t.goals.cancel}
                         </button>
                       </div>
                       <label className="flex items-center gap-2 text-xs text-slate-600">
@@ -362,7 +359,7 @@ export function SavingsGoals({
                           onChange={(e) => setRecordAsExpense(e.target.checked)}
                           className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
                         />
-                        Also record in monthly Savings / Debt ledger
+                        {t.goals.alsoRecord}
                       </label>
                     </div>
                   ) : (
@@ -384,7 +381,7 @@ export function SavingsGoals({
                         onClick={() => setActiveDepositId(goal.id)}
                         className="text-xs font-medium text-teal-800 hover:underline underline-offset-4"
                       >
-                        Custom deposit
+                        {t.goals.customDeposit}
                       </button>
                     </div>
                   )}

@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import React, { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { CurrencyCode, PublicRoute, UserAccount } from '../types/finance';
 import { CURRENCY_OPTIONS } from '../utils/financeMath';
 import {
@@ -9,6 +10,7 @@ import {
   loginWithCredentials,
   registerAccount,
 } from '../utils/storage';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface AuthPagesProps {
   mode: 'login' | 'register';
@@ -17,6 +19,7 @@ interface AuthPagesProps {
 }
 
 export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProps) {
+  const { t } = useLanguage();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,7 +33,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
     e.preventDefault();
     setError(null);
     if (!email.trim() || !password) {
-      setError('Please enter both your email address and password.');
+      setError(t.auth.errMissingCreds);
       return;
     }
     setSubmitting(true);
@@ -50,20 +53,20 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
     e.preventDefault();
     setError(null);
     if (fullName.trim().length < 2) {
-      setError('Please enter your name.');
+      setError(t.auth.errName);
       return;
     }
     if (!email.includes('@')) {
-      setError('Please enter a valid email address.');
+      setError(t.auth.errEmail);
       return;
     }
     if (password.length < 6) {
-      setError('Please choose a password of at least 6 characters.');
+      setError(t.auth.errPassword);
       return;
     }
     const parsedIncome = Number(monthlyIncome);
     if (!Number.isFinite(parsedIncome) || parsedIncome < 0) {
-      setError('Please enter a valid monthly take-home income.');
+      setError(t.auth.errIncome);
       return;
     }
     setSubmitting(true);
@@ -103,46 +106,39 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
         <div className="flex flex-col justify-between border-b border-slate-200 bg-slate-900 p-8 text-slate-100 lg:col-span-5 lg:border-b-0 lg:border-r lg:p-10">
           <div>
             <p className="text-xs font-medium tracking-wide text-teal-300">
-              {mode === 'login' ? 'Member Sign In' : 'New Budget Workspace'}
+              {mode === 'login' ? t.auth.memberSignIn : t.auth.newWorkspace}
             </p>
             <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-white text-balance">
-              {mode === 'login'
-                ? 'Welcome back to your monthly ledger.'
-                : 'Build a structured budget in under two minutes.'}
+              {mode === 'login' ? t.auth.loginHeadline : t.auth.registerHeadline}
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Track daily expenses against category limits, calculate savings goal targets, and
-              build lasting financial fluency.
-            </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">{t.auth.sideDesc}</p>
 
             <ul className="mt-8 space-y-4 text-sm text-slate-200">
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
-                <span>Automated 50 / 30 / 20 budget classification and overspend alerts</span>
+                <span>{t.auth.bullet1}</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
-                <span>Daily spending ledger with category filtering and CSV export</span>
+                <span>{t.auth.bullet2}</span>
               </li>
               <li className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
-                <span>Compound interest, debt payoff, and inflation interactive labs</span>
+                <span>{t.auth.bullet3}</span>
               </li>
             </ul>
           </div>
 
           <div className="mt-10 border-t border-slate-800 pt-6">
-            <p className="text-xs text-slate-400">
-              Want to explore with sample transactions first?
-            </p>
+            <p className="text-xs text-slate-400">{t.auth.demoPrompt}</p>
             <button
               type="button"
               onClick={handleDemoSignIn}
               disabled={submitting}
               className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-700 disabled:opacity-60"
             >
-              Sign in as Demo User (Alex Morgan)
-              <ArrowRight className="h-4 w-4" />
+              {t.auth.demoBtn}
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
             <p className="mt-2 font-mono text-[11px] text-slate-400">
               {DEMO_EMAIL} / {DEMO_PASSWORD}
@@ -152,17 +148,16 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
 
         {/* Right Form Panel */}
         <div className="p-8 lg:col-span-7 lg:p-10">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
             <div>
               <h2 className="font-display text-xl font-bold text-slate-900">
-                {mode === 'login' ? 'Sign in to Ledgerwise' : 'Create your account'}
+                {mode === 'login' ? t.auth.loginTitle : t.auth.registerTitle}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                {mode === 'login'
-                  ? 'Enter your credentials to open your budget planner.'
-                  : 'Personalize your currency and starting monthly income.'}
+                {mode === 'login' ? t.auth.loginSub : t.auth.registerSub}
               </p>
             </div>
+            <LanguageSwitcher variant="segmented" />
           </div>
 
           {error && (
@@ -178,7 +173,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
             <form onSubmit={handleLoginSubmit} className="mt-6 space-y-5">
               <div>
                 <label htmlFor="login-email" className="block text-sm font-medium text-slate-700">
-                  Email address
+                  {t.auth.emailLabel}
                 </label>
                 <div className="relative mt-1.5">
                   <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -196,7 +191,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
 
               <div>
                 <label htmlFor="login-password" className="block text-sm font-medium text-slate-700">
-                  Password
+                  {t.auth.passwordLabel}
                 </label>
                 <div className="relative mt-1.5">
                   <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -206,7 +201,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder="••••••••"
                     className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   />
                   <button
@@ -225,12 +220,12 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
                 disabled={submitting}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
               >
-                {submitting ? 'Signing in...' : 'Sign In'}
+                {submitting ? t.auth.signingIn : t.auth.signInSubmit}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
               <p className="text-center text-sm text-slate-600">
-                New to Ledgerwise?{' '}
+                {t.auth.newToApp}{' '}
                 <button
                   type="button"
                   onClick={() => {
@@ -239,7 +234,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
                   }}
                   className="font-medium text-teal-800 hover:underline underline-offset-4"
                 >
-                  Create an account
+                  {t.auth.createOne}
                 </button>
               </p>
             </form>
@@ -247,7 +242,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
             <form onSubmit={handleRegisterSubmit} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="reg-name" className="block text-sm font-medium text-slate-700">
-                  Full name
+                  {t.auth.fullNameLabel}
                 </label>
                 <div className="relative mt-1.5">
                   <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -265,7 +260,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
 
               <div>
                 <label htmlFor="reg-email" className="block text-sm font-medium text-slate-700">
-                  Email address
+                  {t.auth.emailLabel}
                 </label>
                 <div className="relative mt-1.5">
                   <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -283,7 +278,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
 
               <div>
                 <label htmlFor="reg-password" className="block text-sm font-medium text-slate-700">
-                  Password
+                  {t.auth.passwordLabel}
                 </label>
                 <div className="relative mt-1.5">
                   <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -293,7 +288,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder="••••••"
                     className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   />
                   <button
@@ -310,7 +305,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor="reg-currency" className="block text-sm font-medium text-slate-700">
-                    Preferred currency
+                    {t.auth.currencyLabel}
                   </label>
                   <select
                     id="reg-currency"
@@ -328,7 +323,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
 
                 <div>
                   <label htmlFor="reg-income" className="block text-sm font-medium text-slate-700">
-                    Monthly net income
+                    {t.auth.incomeLabel}
                   </label>
                   <input
                     id="reg-income"
@@ -347,12 +342,12 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
                 disabled={submitting}
                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-60"
               >
-                {submitting ? 'Creating account...' : 'Create Account & Open Planner'}
+                {submitting ? t.auth.creatingAccount : t.auth.registerSubmit}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
               <p className="text-center text-sm text-slate-600">
-                Already have an account?{' '}
+                {t.auth.alreadyMember}{' '}
                 <button
                   type="button"
                   onClick={() => {
@@ -361,7 +356,7 @@ export function AuthPages({ mode, onSwitchMode, onAuthenticated }: AuthPagesProp
                   }}
                   className="font-medium text-teal-800 hover:underline underline-offset-4"
                 >
-                  Sign in
+                  {t.nav.signIn}
                 </button>
               </p>
             </form>

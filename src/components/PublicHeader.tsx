@@ -1,6 +1,8 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { PublicRoute } from '../types/finance';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface PublicHeaderProps {
   currentRoute: PublicRoute;
@@ -9,6 +11,7 @@ interface PublicHeaderProps {
 
 export function PublicHeader({ currentRoute, onNavigate }: PublicHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { t } = useLanguage();
 
   const handleLink = (route: PublicRoute, sectionId?: string) => {
     setMobileOpen(false);
@@ -29,7 +32,7 @@ export function PublicHeader({ currentRoute, onNavigate }: PublicHeaderProps) {
           onClick={() => handleLink('landing')}
           className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
         >
-          Ledgerwise
+          {t.brand}
         </button>
 
         {/* Zone 2: 4 concise single-line nav links */}
@@ -44,14 +47,14 @@ export function PublicHeader({ currentRoute, onNavigate }: PublicHeaderProps) {
               currentRoute === 'landing' ? 'text-slate-900 underline underline-offset-4' : ''
             }`}
           >
-            Overview
+            {t.nav.overview}
           </button>
           <button
             type="button"
             onClick={() => handleLink('landing', 'planner-capabilities')}
             className="whitespace-nowrap shrink-0 transition-colors hover:text-slate-900 hover:underline underline-offset-4"
           >
-            Planner
+            {t.nav.planner}
           </button>
           <button
             type="button"
@@ -60,7 +63,7 @@ export function PublicHeader({ currentRoute, onNavigate }: PublicHeaderProps) {
               currentRoute === 'concepts' ? 'text-slate-900 underline underline-offset-4' : ''
             }`}
           >
-            Learn Concepts
+            {t.nav.concepts}
           </button>
           <button
             type="button"
@@ -69,7 +72,7 @@ export function PublicHeader({ currentRoute, onNavigate }: PublicHeaderProps) {
               currentRoute === 'login' ? 'text-slate-900 underline underline-offset-4' : ''
             }`}
           >
-            Sign In
+            {t.nav.signIn}
           </button>
         </nav>
 
@@ -80,7 +83,7 @@ export function PublicHeader({ currentRoute, onNavigate }: PublicHeaderProps) {
             onClick={() => handleLink('register')}
             className="hidden sm:inline-flex items-center justify-center rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
-            Create Account
+            {t.nav.createAccount}
           </button>
           <button
             type="button"
@@ -96,40 +99,43 @@ export function PublicHeader({ currentRoute, onNavigate }: PublicHeaderProps) {
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-6 py-4 md:hidden">
           <div className="flex flex-col gap-3 text-sm font-medium text-slate-700">
+            <div className="pb-2">
+              <LanguageSwitcher variant="segmented" />
+            </div>
             <button
               type="button"
               onClick={() => handleLink('landing')}
               className="py-2 text-left hover:text-slate-900"
             >
-              Overview
+              {t.nav.overview}
             </button>
             <button
               type="button"
               onClick={() => handleLink('landing', 'planner-capabilities')}
               className="py-2 text-left hover:text-slate-900"
             >
-              Planner
+              {t.nav.planner}
             </button>
             <button
               type="button"
               onClick={() => handleLink('concepts')}
               className="py-2 text-left hover:text-slate-900"
             >
-              Learn Concepts
+              {t.nav.concepts}
             </button>
             <button
               type="button"
               onClick={() => handleLink('login')}
               className="py-2 text-left hover:text-slate-900"
             >
-              Sign In
+              {t.nav.signIn}
             </button>
             <button
               type="button"
               onClick={() => handleLink('register')}
               className="mt-1 inline-flex items-center justify-center rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
             >
-              Create Account
+              {t.nav.createAccount}
             </button>
           </div>
         </div>

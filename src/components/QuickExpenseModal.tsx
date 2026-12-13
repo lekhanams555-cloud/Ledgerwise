@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import React, { useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { CategoryId, CurrencyCode, ExpenseEntry, PaymentMethod } from '../types/finance';
 import { CATEGORIES } from '../utils/financeMath';
 
@@ -24,6 +25,7 @@ export function QuickExpenseModal({
   onClose,
   onSave,
 }: QuickExpenseModalProps) {
+  const { t } = useLanguage();
   const today = new Date().toISOString().slice(0, 10);
   const initialDate = today.startsWith(defaultMonth) ? today : `${defaultMonth}-01`;
 
@@ -39,11 +41,11 @@ export function QuickExpenseModal({
     e.preventDefault();
     const num = Number(amount);
     if (!description.trim()) {
-      setError('Enter a short description.');
+      setError(t.expenses.errDesc);
       return;
     }
     if (!Number.isFinite(num) || num <= 0) {
-      setError('Enter a valid amount greater than zero.');
+      setError(t.expenses.errAmt);
       return;
     }
     onSave({
@@ -67,7 +69,7 @@ export function QuickExpenseModal({
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <h2 id="quick-expense-title" className="font-display text-lg font-bold text-slate-900">
-            Log Daily Expense
+            {t.modal.logDailyExpense}
           </h2>
           <button
             type="button"
@@ -89,7 +91,7 @@ export function QuickExpenseModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="qe-date" className="block text-xs font-medium text-slate-600">
-                Date
+                {t.expenses.date}
               </label>
               <input
                 id="qe-date"
@@ -102,7 +104,7 @@ export function QuickExpenseModal({
 
             <div>
               <label htmlFor="qe-amt" className="block text-xs font-medium text-slate-600">
-                Amount ({currency})
+                {t.expenses.amount} ({currency})
               </label>
               <input
                 id="qe-amt"
@@ -119,14 +121,14 @@ export function QuickExpenseModal({
 
           <div>
             <label htmlFor="qe-desc" className="block text-xs font-medium text-slate-600">
-              Merchant / Description
+              {t.expenses.merchantDesc}
             </label>
             <input
               id="qe-desc"
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g., Neighborhood Grocery"
+              placeholder={t.expenses.merchantPlaceholder}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
             />
           </div>
@@ -134,7 +136,7 @@ export function QuickExpenseModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="qe-cat" className="block text-xs font-medium text-slate-600">
-                Category
+                {t.expenses.category}
               </label>
               <select
                 id="qe-cat"
@@ -144,7 +146,7 @@ export function QuickExpenseModal({
               >
                 {CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {t.categories[c.id].name}
                   </option>
                 ))}
               </select>
@@ -152,7 +154,7 @@ export function QuickExpenseModal({
 
             <div>
               <label htmlFor="qe-method" className="block text-xs font-medium text-slate-600">
-                Payment Method
+                {t.expenses.paymentMethod}
               </label>
               <select
                 id="qe-method"
@@ -171,14 +173,14 @@ export function QuickExpenseModal({
 
           <div>
             <label htmlFor="qe-note" className="block text-xs font-medium text-slate-600">
-              Note (optional)
+              {t.modal.noteOpt}
             </label>
             <input
               id="qe-note"
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Context or receipt memo"
+              placeholder={t.modal.notePlaceholder}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
             />
           </div>
@@ -189,13 +191,13 @@ export function QuickExpenseModal({
               onClick={onClose}
               className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              Cancel
+              {t.modal.cancel}
             </button>
             <button
               type="submit"
               className="rounded-lg bg-teal-700 px-5 py-2 text-sm font-medium text-white hover:bg-teal-800"
             >
-              Save Expense
+              {t.modal.saveExpense}
             </button>
           </div>
         </form>

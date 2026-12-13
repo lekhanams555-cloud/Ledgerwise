@@ -1,6 +1,7 @@
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { LITERACY_CONCEPTS } from '../data/literacyCurriculum';
+import { getLocalizedConcepts } from '../data/literacyCurriculum';
+import { useLanguage } from '../i18n/LanguageContext';
 import { CurrencyCode, LiteracyProgress } from '../types/finance';
 import {
   DebtItem,
@@ -8,6 +9,7 @@ import {
   simulateCompoundGrowth,
   simulateDebtPayoff,
 } from '../utils/financeMath';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface FinancialLiteracyLabProps {
   currency: CurrencyCode;
@@ -32,9 +34,11 @@ export function FinancialLiteracyLab({
   isPublicView = false,
   onPromptSignUp,
 }: FinancialLiteracyLabProps) {
-  const [selectedId, setSelectedId] = useState(LITERACY_CONCEPTS[0].id);
-  const activeConcept =
-    LITERACY_CONCEPTS.find((c) => c.id === selectedId) || LITERACY_CONCEPTS[0];
+  const { language, t } = useLanguage();
+  const concepts = useMemo(() => getLocalizedConcepts(language), [language]);
+
+  const [selectedId, setSelectedId] = useState(concepts[0].id);
+  const activeConcept = concepts.find((c) => c.id === selectedId) || concepts[0];
 
   // 1. Compound Interest state
   const [ciInitial, setCiInitial] = useState(2500);
@@ -66,11 +70,9 @@ export function FinancialLiteracyLab({
   const [crApr, setCrApr] = useState(22);
   const [crPayment, setCrPayment] = useState(140);
 
-  // Quiz state per concept
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submittedQuizIds, setSubmittedQuizIds] = useState<Record<string, boolean>>({});
 
-  // Computed Simulator Data
   const compoundPoints = useMemo(
     () => simulateCompoundGrowth(ciInitial, ciMonthly, ciRate, ciYears),
     [ciInitial, ciMonthly, ciRate, ciYears]
@@ -157,17 +159,16 @@ export function FinancialLiteracyLab({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Financial Literacy Concept Lab
+            {t.literacy.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Interactive calculators paired with core money concepts and quick knowledge checks.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">{t.literacy.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          {isPublicView && <LanguageSwitcher variant="segmented" />}
           <span className="font-mono text-xs tabular-nums text-slate-600">
-            Completed: <strong className="text-slate-900">{completedCount}</strong> /{' '}
-            {LITERACY_CONCEPTS.length}
+            {t.literacy.completed} <strong className="text-slate-900">{completedCount}</strong> /{' '}
+            {concepts.length}
           </span>
           {isPublicView && onPromptSignUp && (
             <button
@@ -175,7 +176,7 @@ export function FinancialLiteracyLab({
               onClick={onPromptSignUp}
               className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800 whitespace-nowrap"
             >
-              Save Progress with Account
+              {t.literacy.saveProgressBtn}
             </button>
           )}
         </div>
@@ -183,15 +184,14 @@ export function FinancialLiteracyLab({
 
       {/* Main Split: Concept List + Interactive Stage */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Curriculum Sidebar */}
         <aside className="rounded-xl border border-slate-200 bg-white lg:col-span-4">
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="font-display text-sm font-semibold text-slate-900">
-              Curriculum Modules
+              {t.literacy.curriculumModules}
             </h2>
           </div>
           <div className="divide-y divide-slate-100">
-            {LITERACY_CONCEPTS.map((concept) => {
+            {concepts.map((concept) => {
               const isSelected = concept.id === activeConcept.id;
               const isDone = progress.completedConceptIds.includes(concept.id);
               const bestScore = progress.quizScores[concept.id];
@@ -233,7 +233,6 @@ export function FinancialLiteracyLab({
 
         {/* Active Concept Stage */}
         <div className="space-y-6 lg:col-span-8">
-          {/* Concept Explanation Header */}
           <div className="rounded-xl border border-slate-200 bg-white p-6">
             <p className="text-xs font-medium text-teal-800">
               {activeConcept.orderLabel} · {activeConcept.readTime}
@@ -244,7 +243,7 @@ export function FinancialLiteracyLab({
             <p className="mt-1.5 text-sm text-slate-600">{activeConcept.subtitle}</p>
 
             <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-              <p className="text-xs font-medium text-slate-500">Core Relationship</p>
+              <p className="text-xs font-medium text-slate-500">{t.literacy.coreRelationship}</p>
               <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
                 {activeConcept.formula}
               </p>
@@ -257,7 +256,8 @@ export function FinancialLiteracyLab({
             </div>
 
             <p className="mt-4 border-t border-slate-100 pt-4 text-xs font-medium text-slate-800">
-              Key takeaway: <span className="font-normal text-slate-600">{activeConcept.keyTakeaway}</span>
+              {t.literacy.keyTakeaway}{' '}
+              <span className="font-normal text-slate-600">{activeConcept.keyTakeaway}</span>
             </p>
           </div>
 
@@ -265,21 +265,19 @@ export function FinancialLiteracyLab({
           <div className="rounded-xl border border-slate-200 bg-white p-6">
             <div className="border-b border-slate-200 pb-3">
               <h3 className="font-display text-base font-semibold text-slate-900">
-                Interactive Concept Simulator
+                {t.literacy.simulatorTitle}
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Adjust the controls below to observe how the model responds.
-              </p>
+              <p className="mt-0.5 text-xs text-slate-500">{t.literacy.simulatorSub}</p>
             </div>
 
-            {/* 1. Compound Interest Simulator */}
+            {/* 1. Compound Interest */}
             {activeConcept.simulatorType === 'compound' && (
               <div className="mt-5 space-y-6">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ci-init" className="font-medium text-slate-700">
-                        Initial Deposit
+                        {t.literacy.initialDeposit}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
                         {formatMoney(ciInitial, currency)}
@@ -300,10 +298,10 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ci-mo" className="font-medium text-slate-700">
-                        Monthly Contribution
+                        {t.literacy.monthlyContribution}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
-                        {formatMoney(ciMonthly, currency)}/mo
+                        {formatMoney(ciMonthly, currency)}/{t.goals.mo}
                       </span>
                     </div>
                     <input
@@ -321,7 +319,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ci-rate" className="font-medium text-slate-700">
-                        Annual Return Rate
+                        {t.literacy.annualReturnRate}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">{ciRate}% APY</span>
                     </div>
@@ -340,9 +338,11 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ci-years" className="font-medium text-slate-700">
-                        Time Horizon
+                        {t.literacy.timeHorizon}
                       </label>
-                      <span className="font-mono tabular-nums text-slate-900">{ciYears} years</span>
+                      <span className="font-mono tabular-nums text-slate-900">
+                        {ciYears} {t.literacy.years}
+                      </span>
                     </div>
                     <input
                       id="ci-years"
@@ -357,9 +357,8 @@ export function FinancialLiteracyLab({
                   </div>
                 </div>
 
-                {/* SVG Compound Curve */}
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                  <svg viewBox="0 0 600 180" className="h-44 w-full" role="img" aria-label="Compound interest growth curve">
+                  <svg viewBox="0 0 600 180" className="h-44 w-full" role="img" aria-label={t.literacy.simulatorTitle}>
                     <line x1="30" y1="150" x2="585" y2="150" stroke="#CBD5E1" />
                     <line x1="30" y1="20" x2="30" y2="150" stroke="#CBD5E1" />
                     {(() => {
@@ -381,29 +380,31 @@ export function FinancialLiteracyLab({
                     })()}
                   </svg>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-3 text-xs">
-                    <div className="flex items-center gap-4">
-                      <span className="font-medium text-teal-800">Solid line: Total Balance</span>
-                      <span className="font-medium text-slate-600">Dashed line: Principal Deposited</span>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <span className="font-medium text-teal-800">{t.literacy.solidLine}</span>
+                      <span className="font-medium text-slate-600">{t.literacy.dashedLine}</span>
                     </div>
-                    <span className="font-mono text-slate-500">Year 0 → Year {ciYears}</span>
+                    <span className="font-mono text-slate-500">
+                      0 → {ciYears} {t.literacy.years}
+                    </span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Projected Balance</p>
+                    <p className="text-xs text-slate-500">{t.literacy.projectedBalance}</p>
                     <p className="mt-1 font-mono text-lg font-bold tabular-nums text-teal-800">
                       {formatMoney(lastCompound.total, currency)}
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Total Principal Deposited</p>
+                    <p className="text-xs text-slate-500">{t.literacy.totalPrincipal}</p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
                       {formatMoney(lastCompound.principal, currency)}
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Compound Interest Earned</p>
+                    <p className="text-xs text-slate-500">{t.literacy.interestEarned}</p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-emerald-700">
                       {formatMoney(lastCompound.interest, currency)}
                     </p>
@@ -419,7 +420,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="r-inc" className="font-medium text-slate-700">
-                        Monthly Net Pay
+                        {t.literacy.monthlyNetPay}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
                         {formatMoney(ruleIncome, currency)}
@@ -440,7 +441,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="r-needs" className="font-medium text-slate-700">
-                        Needs Share
+                        {t.literacy.needsShare}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">{needsPct}%</span>
                     </div>
@@ -463,7 +464,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="r-wants" className="font-medium text-slate-700">
-                        Wants Share
+                        {t.literacy.wantsShare}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">{wantsPct}%</span>
                     </div>
@@ -488,19 +489,25 @@ export function FinancialLiteracyLab({
 
                 <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Needs ({needsPct}%)</p>
+                    <p className="text-xs text-slate-500">
+                      {t.buckets.needs} ({needsPct}%)
+                    </p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
                       {formatMoney((ruleIncome * needsPct) / 100, currency)}
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Wants ({wantsPct}%)</p>
+                    <p className="text-xs text-slate-500">
+                      {t.buckets.wants} ({wantsPct}%)
+                    </p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
                       {formatMoney((ruleIncome * wantsPct) / 100, currency)}
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Savings &amp; Debt ({savingsPct}%)</p>
+                    <p className="text-xs text-slate-500">
+                      {t.buckets.savings} ({savingsPct}%)
+                    </p>
                     <p
                       className={`mt-1 font-mono text-lg font-semibold tabular-nums ${
                         savingsPct < 15 ? 'text-amber-700' : 'text-teal-800'
@@ -520,7 +527,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ef-burn" className="font-medium text-slate-700">
-                        Essential Monthly Burn
+                        {t.literacy.essentialBurn}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
                         {formatMoney(efMonthlyBurn, currency)}
@@ -541,10 +548,10 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ef-mo" className="font-medium text-slate-700">
-                        Target Months
+                        {t.literacy.targetMonths}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
-                        {efTargetMonths} months
+                        {efTargetMonths} {t.literacy.months}
                       </span>
                     </div>
                     <input
@@ -562,7 +569,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ef-saved" className="font-medium text-slate-700">
-                        Liquid Savings Today
+                        {t.literacy.liquidSavingsToday}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
                         {formatMoney(efSaved, currency)}
@@ -583,19 +590,19 @@ export function FinancialLiteracyLab({
 
                 <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Target Reserve</p>
+                    <p className="text-xs text-slate-500">{t.literacy.targetReserve}</p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
                       {formatMoney(efMonthlyBurn * efTargetMonths, currency)}
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Current Runway</p>
+                    <p className="text-xs text-slate-500">{t.literacy.currentRunway}</p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-teal-800">
-                      {(efSaved / Math.max(1, efMonthlyBurn)).toFixed(1)} months
+                      {(efSaved / Math.max(1, efMonthlyBurn)).toFixed(1)} {t.literacy.months}
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Remaining Gap</p>
+                    <p className="text-xs text-slate-500">{t.literacy.remainingGap}</p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
                       {formatMoney(Math.max(0, efMonthlyBurn * efTargetMonths - efSaved), currency)}
                     </p>
@@ -611,10 +618,10 @@ export function FinancialLiteracyLab({
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-slate-500">
-                        <th className="px-4 py-2.5">Sample Account</th>
-                        <th className="px-4 py-2.5 text-right">Balance</th>
+                        <th className="px-4 py-2.5">{t.literacy.sampleAccount}</th>
+                        <th className="px-4 py-2.5 text-right">{t.literacy.balance}</th>
                         <th className="px-4 py-2.5 text-right">APR</th>
-                        <th className="px-4 py-2.5 text-right">Minimum</th>
+                        <th className="px-4 py-2.5 text-right">{t.literacy.minimum}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -626,7 +633,7 @@ export function FinancialLiteracyLab({
                           </td>
                           <td className="px-4 py-2 text-right font-mono tabular-nums">{d.apr}%</td>
                           <td className="px-4 py-2 text-right font-mono tabular-nums">
-                            {formatMoney(d.minPayment, currency)}/mo
+                            {formatMoney(d.minPayment, currency)}/{t.goals.mo}
                           </td>
                         </tr>
                       ))}
@@ -637,10 +644,10 @@ export function FinancialLiteracyLab({
                 <div>
                   <div className="flex justify-between text-xs">
                     <label htmlFor="debt-extra" className="font-medium text-slate-700">
-                      Extra Monthly Payment Above Minimums
+                      {t.literacy.extraMonthly}
                     </label>
                     <span className="font-mono font-semibold tabular-nums text-slate-900">
-                      +{formatMoney(debtExtra, currency)}/mo
+                      +{formatMoney(debtExtra, currency)}/{t.goals.mo}
                     </span>
                   </div>
                   <input
@@ -657,38 +664,34 @@ export function FinancialLiteracyLab({
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-xs font-semibold text-teal-800">
-                      Debt Avalanche (Highest APR First)
-                    </p>
+                    <p className="text-xs font-semibold text-teal-800">{t.literacy.avalancheTitle}</p>
                     <p className="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900">
-                      {avalancheSummary.months} months
+                      {avalancheSummary.months} {t.literacy.months}
                     </p>
                     <p className="mt-1 text-xs text-slate-600">
-                      Total interest:{' '}
+                      {t.literacy.totalInterest}{' '}
                       <strong className="font-mono tabular-nums text-slate-900">
                         {formatMoney(avalancheSummary.totalInterest, currency)}
                       </strong>
                     </p>
                     <p className="mt-2 text-xs text-slate-500">
-                      Order: {avalancheSummary.order.join(' → ')}
+                      {t.literacy.order} {avalancheSummary.order.join(' → ')}
                     </p>
                   </div>
 
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-xs font-semibold text-slate-800">
-                      Debt Snowball (Smallest Balance First)
-                    </p>
+                    <p className="text-xs font-semibold text-slate-800">{t.literacy.snowballTitle}</p>
                     <p className="mt-2 font-mono text-xl font-bold tabular-nums text-slate-900">
-                      {snowballSummary.months} months
+                      {snowballSummary.months} {t.literacy.months}
                     </p>
                     <p className="mt-1 text-xs text-slate-600">
-                      Total interest:{' '}
+                      {t.literacy.totalInterest}{' '}
                       <strong className="font-mono tabular-nums text-slate-900">
                         {formatMoney(snowballSummary.totalInterest, currency)}
                       </strong>
                     </p>
                     <p className="mt-2 text-xs text-slate-500">
-                      Order: {snowballSummary.order.join(' → ')}
+                      {t.literacy.order} {snowballSummary.order.join(' → ')}
                     </p>
                   </div>
                 </div>
@@ -702,7 +705,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="inf-amt" className="font-medium text-slate-700">
-                        Cash Reserve Today
+                        {t.literacy.cashToday}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
                         {formatMoney(infAmount, currency)}
@@ -723,9 +726,11 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="inf-yrs" className="font-medium text-slate-700">
-                        Years Elapsed
+                        {t.literacy.yearsElapsed}
                       </label>
-                      <span className="font-mono tabular-nums text-slate-900">{infYears} years</span>
+                      <span className="font-mono tabular-nums text-slate-900">
+                        {infYears} {t.literacy.years}
+                      </span>
                     </div>
                     <input
                       id="inf-yrs"
@@ -742,7 +747,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="inf-rate" className="font-medium text-slate-700">
-                        Annual Inflation
+                        {t.literacy.annualInflation}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">{infRate}%</span>
                     </div>
@@ -761,7 +766,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="inf-yield" className="font-medium text-slate-700">
-                        Account Annual Yield
+                        {t.literacy.accountYield}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">{infNominalYield}%</span>
                     </div>
@@ -780,13 +785,15 @@ export function FinancialLiteracyLab({
 
                 <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-lg border border-slate-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Nominal Balance (Year {infYears})</p>
+                    <p className="text-xs text-slate-500">
+                      {t.literacy.nominalBalance} ({infYears} {t.literacy.years})
+                    </p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
                       {formatMoney(lastInf.nominal, currency)}
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Real Purchasing Power</p>
+                    <p className="text-xs text-slate-500">{t.literacy.realPower}</p>
                     <p
                       className={`mt-1 font-mono text-lg font-semibold tabular-nums ${
                         lastInf.real < infAmount ? 'text-amber-700' : 'text-emerald-700'
@@ -796,9 +803,9 @@ export function FinancialLiteracyLab({
                     </p>
                   </div>
                   <div className="p-4">
-                    <p className="text-xs text-slate-500">Approximate Real Rate</p>
+                    <p className="text-xs text-slate-500">{t.literacy.approxRealRate}</p>
                     <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-slate-900">
-                      {(infNominalYield - infRate).toFixed(1)}% / yr
+                      {(infNominalYield - infRate).toFixed(1)}%
                     </p>
                   </div>
                 </div>
@@ -812,7 +819,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="cr-bal" className="font-medium text-slate-700">
-                        Statement Balance
+                        {t.literacy.statementBalance}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
                         {formatMoney(crBalance, currency)}
@@ -833,7 +840,7 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="cr-apr" className="font-medium text-slate-700">
-                        Card APR
+                        {t.literacy.cardApr}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">{crApr}%</span>
                     </div>
@@ -852,10 +859,10 @@ export function FinancialLiteracyLab({
                   <div>
                     <div className="flex justify-between text-xs">
                       <label htmlFor="cr-pay" className="font-medium text-slate-700">
-                        Your Monthly Payment
+                        {t.literacy.yourMonthlyPay}
                       </label>
                       <span className="font-mono tabular-nums text-slate-900">
-                        {formatMoney(crPayment, currency)}/mo
+                        {formatMoney(crPayment, currency)}/{t.goals.mo}
                       </span>
                     </div>
                     <input
@@ -874,16 +881,16 @@ export function FinancialLiteracyLab({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-medium text-slate-600">
-                      Minimum Payment ({formatMoney(creditSim.minPayment, currency)}/mo)
+                      {t.literacy.minPaymentLabel} ({formatMoney(creditSim.minPayment, currency)}/{t.goals.mo})
                     </p>
                     <p className="mt-2 font-mono text-lg font-bold tabular-nums text-red-700">
                       {creditSim.minimumRun.stalls
-                        ? 'Never pays off (interest exceeds payment)'
-                        : `${creditSim.minimumRun.months} months`}
+                        ? t.literacy.neverPaysOff
+                        : `${creditSim.minimumRun.months} ${t.literacy.months}`}
                     </p>
                     {!creditSim.minimumRun.stalls && (
                       <p className="mt-1 text-xs text-slate-600">
-                        Interest cost:{' '}
+                        {t.literacy.interestCost}{' '}
                         <strong className="font-mono tabular-nums">
                           {formatMoney(creditSim.minimumRun.interestPaid, currency)}
                         </strong>
@@ -893,16 +900,16 @@ export function FinancialLiteracyLab({
 
                   <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-medium text-teal-800">
-                      Your Accelerated Plan ({formatMoney(crPayment, currency)}/mo)
+                      {t.literacy.acceleratedPlan} ({formatMoney(crPayment, currency)}/{t.goals.mo})
                     </p>
                     <p className="mt-2 font-mono text-lg font-bold tabular-nums text-slate-900">
                       {creditSim.chosenRun.stalls
-                        ? 'Payment too low to cover monthly interest'
-                        : `${creditSim.chosenRun.months} months`}
+                        ? t.literacy.tooLow
+                        : `${creditSim.chosenRun.months} ${t.literacy.months}`}
                     </p>
                     {!creditSim.chosenRun.stalls && (
                       <p className="mt-1 text-xs text-slate-600">
-                        Interest cost:{' '}
+                        {t.literacy.interestCost}{' '}
                         <strong className="font-mono tabular-nums text-slate-900">
                           {formatMoney(creditSim.chosenRun.interestPaid, currency)}
                         </strong>
@@ -919,11 +926,9 @@ export function FinancialLiteracyLab({
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <h3 className="font-display text-base font-semibold text-slate-900">
-                  Knowledge Check
+                  {t.literacy.knowledgeCheck}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Answer all 3 questions to mark this concept mastered.
-                </p>
+                <p className="mt-0.5 text-xs text-slate-500">{t.literacy.knowledgeSub}</p>
               </div>
               {isQuizSubmitted && (
                 <button
@@ -932,7 +937,7 @@ export function FinancialLiteracyLab({
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Retake
+                  {t.literacy.retake}
                 </button>
               )}
             </div>
@@ -990,7 +995,7 @@ export function FinancialLiteracyLab({
                   onClick={handleGradeQuiz}
                   className="rounded-lg bg-teal-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-50"
                 >
-                  Check Answers
+                  {t.literacy.checkAnswers}
                 </button>
               </div>
             )}

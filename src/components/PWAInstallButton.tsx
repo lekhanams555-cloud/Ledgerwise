@@ -1,6 +1,7 @@
 import { Download, Smartphone, WifiOff, X } from 'lucide-react';
 import { useState } from 'react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface PWAInstallButtonProps {
   variant?: 'primary' | 'sidebar' | 'outline';
@@ -10,6 +11,7 @@ interface PWAInstallButtonProps {
 export function PWAInstallButton({ variant = 'outline', className = '' }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
+  const { t } = useLanguage();
 
   if (isInstalled) {
     return null;
@@ -33,8 +35,8 @@ export function PWAInstallButton({ variant = 'outline', className = '' }: PWAIns
   return (
     <>
       <button type="button" onClick={handleClick} className={`${buttonClasses} ${className}`}>
-        {isIOS ? <Smartphone className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-        <span>{isIOS ? 'Install on iOS' : 'Install App'}</span>
+        {isIOS ? <Smartphone className="h-4 w-4 shrink-0" /> : <Download className="h-4 w-4 shrink-0" />}
+        <span>{isIOS ? t.pwa.installIos : t.pwa.installApp}</span>
       </button>
 
       {showGuide && (
@@ -47,7 +49,7 @@ export function PWAInstallButton({ variant = 'outline', className = '' }: PWAIns
           <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 id="pwa-install-guide-title" className="font-display text-lg font-bold text-slate-900">
-                {isIOS ? 'Install on iPhone or iPad' : 'Install Ledgerwise as an App'}
+                {isIOS ? t.pwa.iosTitle : t.pwa.appTitle}
               </h3>
               <button
                 type="button"
@@ -61,30 +63,16 @@ export function PWAInstallButton({ variant = 'outline', className = '' }: PWAIns
 
             {isIOS ? (
               <ol className="mt-4 space-y-2.5 text-sm text-slate-700">
-                <li>1. Open this app in Safari (outside embedded previews).</li>
-                <li>
-                  2. Tap the <strong>Share</strong> icon in Safari’s toolbar.
-                </li>
-                <li>
-                  3. Scroll down and tap <strong>Add to Home Screen</strong>, then confirm{' '}
-                  <strong>Add</strong>.
-                </li>
+                <li>{t.pwa.iosStep1}</li>
+                <li>{t.pwa.iosStep2}</li>
+                <li>{t.pwa.iosStep3}</li>
               </ol>
             ) : (
               <div className="mt-4 space-y-3 text-sm text-slate-700">
-                <p>
-                  Open the app URL directly in Chrome, Edge, or Brave (not inside an embedded
-                  preview frame), then:
-                </p>
+                <p>{t.pwa.desktopIntro}</p>
                 <ol className="space-y-2 text-sm text-slate-700">
-                  <li>
-                    1. Click the <strong>Install</strong> icon in the right side of the address bar,
-                    or open the browser menu (⋮).
-                  </li>
-                  <li>
-                    2. Choose <strong>Install Ledgerwise</strong> (or{' '}
-                    <strong>Cast, save, and share → Install page as app</strong>).
-                  </li>
+                  <li>{t.pwa.desktopStep1}</li>
+                  <li>{t.pwa.desktopStep2}</li>
                 </ol>
               </div>
             )}
@@ -94,7 +82,7 @@ export function PWAInstallButton({ variant = 'outline', className = '' }: PWAIns
               onClick={() => setShowGuide(false)}
               className="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
             >
-              Done
+              {t.pwa.done}
             </button>
           </div>
         </div>
@@ -105,6 +93,7 @@ export function PWAInstallButton({ variant = 'outline', className = '' }: PWAIns
 
 export function OfflineIndicator() {
   const isOnline = useOnlineStatus();
+  const { t } = useLanguage();
   if (isOnline) return null;
 
   return (
@@ -113,7 +102,7 @@ export function OfflineIndicator() {
       className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900 shadow-md"
     >
       <WifiOff className="h-3.5 w-3.5 text-amber-700" />
-      <span>Offline Mode — Local budget data stays available</span>
+      <span>{t.pwa.offlineMsg}</span>
     </div>
   );
 }

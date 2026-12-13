@@ -1,9 +1,9 @@
 import { Download, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { CategoryId, CurrencyCode, ExpenseEntry, PaymentMethod } from '../types/finance';
 import {
   CATEGORIES,
-  CATEGORY_MAP,
   formatMoney,
   formatMonthLabel,
   getMonthExpenses,
@@ -35,6 +35,7 @@ export function ExpenseTracker({
   onUpdateExpense,
   onDeleteExpense,
 }: ExpenseTrackerProps) {
+  const { language, t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | CategoryId>('all');
   const [showAllMonths, setShowAllMonths] = useState(false);
@@ -63,10 +64,10 @@ export function ExpenseTracker({
         !q ||
         item.description.toLowerCase().includes(q) ||
         (item.note || '').toLowerCase().includes(q) ||
-        CATEGORY_MAP[item.category]?.name.toLowerCase().includes(q);
+        (t.categories[item.category]?.name || '').toLowerCase().includes(q);
       return catOk && qOk;
     });
-  }, [baseList, categoryFilter, searchTerm]);
+  }, [baseList, categoryFilter, searchTerm, t.categories]);
 
   const filteredTotal = filteredList.reduce((sum, item) => sum + item.amount, 0);
 
@@ -94,15 +95,15 @@ export function ExpenseTracker({
     setFormError(null);
     const num = Number(amount);
     if (!description.trim()) {
-      setFormError('Enter a merchant or short description.');
+      setFormError(t.expenses.errDesc);
       return;
     }
     if (!Number.isFinite(num) || num <= 0) {
-      setFormError('Enter an amount greater than zero.');
+      setFormError(t.expenses.errAmt);
       return;
     }
     if (!date) {
-      setFormError('Select a transaction date.');
+      setFormError(t.expenses.errDate);
       return;
     }
 
@@ -129,16 +130,16 @@ export function ExpenseTracker({
     resetForm();
   };
 
+  const monthLabel = formatMonthLabel(selectedMonth, language);
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Daily Expense Tracker
+            {t.expenses.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Record daily purchases, filter across categories, and export clean CSV records.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">{t.expenses.subtitle}</p>
         </div>
 
         <button
@@ -146,14 +147,14 @@ export function ExpenseTracker({
           onClick={() =>
             exportExpensesToCsv(
               filteredList,
-              showAllMonths ? 'all-months' : formatMonthLabel(selectedMonth)
+              showAllMonths ? 'all-months' : formatMonthLabel(selectedMonth, 'en')
             )
           }
           disabled={filteredList.length === 0}
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 disabled:opacity-50 whitespace-nowrap shrink-0"
         >
           <Download className="h-4 w-4" />
-          Download CSV
+          {t.expenses.downloadCsv}
         </button>
       </div>
 
@@ -164,7 +165,7 @@ export function ExpenseTracker({
       >
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <h2 className="font-display text-base font-semibold text-slate-900">
-            {editingId ? 'Edit Expense Entry' : 'Log New Daily Expense'}
+            {editingId ? t.expenses.editTitle : t.expenses.addTitle}
           </h2>
           {editingId && (
             <button
@@ -173,7 +174,7 @@ export function ExpenseTracker({
               className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
             >
               <X className="h-3.5 w-3.5" />
-              Cancel edit
+              {t.expenses.cancelEdit}
             </button>
           )}
         </div>
@@ -187,7 +188,7 @@ export function ExpenseTracker({
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
           <div>
             <label htmlFor="exp-date" className="block text-xs font-medium text-slate-600">
-              Date
+              {t.expenses.date}
             </label>
             <input
               id="exp-date"
@@ -200,21 +201,21 @@ export function ExpenseTracker({
 
           <div className="lg:col-span-2">
             <label htmlFor="exp-desc" className="block text-xs font-medium text-slate-600">
-              Merchant / Description
+              {t.expenses.merchantDesc}
             </label>
             <input
               id="exp-desc"
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g., Fresh Market Groceries"
+              placeholder={t.expenses.merchantPlaceholder}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
             />
           </div>
 
           <div>
             <label htmlFor="exp-cat" className="block text-xs font-medium text-slate-600">
-              Category
+              {t.expenses.category}
             </label>
             <select
               id="exp-cat"
@@ -224,7 +225,7 @@ export function ExpenseTracker({
             >
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {t.categories[c.id].name}
                 </option>
               ))}
             </select>
@@ -232,7 +233,7 @@ export function ExpenseTracker({
 
           <div>
             <label htmlFor="exp-method" className="block text-xs font-medium text-slate-600">
-              Payment Method
+              {t.expenses.paymentMethod}
             </label>
             <select
               id="exp-method"
@@ -250,7 +251,7 @@ export function ExpenseTracker({
 
           <div>
             <label htmlFor="exp-amt" className="block text-xs font-medium text-slate-600">
-              Amount ({currency})
+              {t.expenses.amount} ({currency})
             </label>
             <input
               id="exp-amt"
@@ -268,14 +269,14 @@ export function ExpenseTracker({
         <div className="mt-4 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-end">
           <div className="flex-1">
             <label htmlFor="exp-note" className="block text-xs font-medium text-slate-600">
-              Optional Note
+              {t.expenses.optionalNote}
             </label>
             <input
               id="exp-note"
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Receipt memo or context"
+              placeholder={t.expenses.notePlaceholder}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
             />
           </div>
@@ -285,7 +286,7 @@ export function ExpenseTracker({
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            {editingId ? 'Save Changes' : 'Add Expense'}
+            {editingId ? t.expenses.saveChanges : t.expenses.addExpense}
           </button>
         </div>
       </form>
@@ -300,22 +301,22 @@ export function ExpenseTracker({
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search merchant or note..."
-                aria-label="Search expenses"
+                placeholder={t.expenses.searchPlaceholder}
+                aria-label={t.expenses.searchPlaceholder}
                 className="w-60 rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
               />
             </div>
 
             <select
-              aria-label="Filter by category"
+              aria-label={t.expenses.category}
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value as 'all' | CategoryId)}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 focus:border-teal-700 focus:outline-none"
             >
-              <option value="all">All categories</option>
+              <option value="all">{t.expenses.allCategories}</option>
               {CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}
+                  {t.categories[c.id].name}
                 </option>
               ))}
             </select>
@@ -328,7 +329,7 @@ export function ExpenseTracker({
                   !showAllMonths ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {formatMonthLabel(selectedMonth)}
+                {monthLabel}
               </button>
               <button
                 type="button"
@@ -337,14 +338,15 @@ export function ExpenseTracker({
                   showAllMonths ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                All History
+                {t.expenses.allHistory}
               </button>
             </div>
           </div>
 
           <div className="text-sm text-slate-600">
-            Showing <span className="font-mono font-medium tabular-nums">{filteredList.length}</span>{' '}
-            entries · Total{' '}
+            {t.expenses.showing}{' '}
+            <span className="font-mono font-medium tabular-nums">{filteredList.length}</span>{' '}
+            {t.expenses.entries} · {t.expenses.total}{' '}
             <span className="font-mono font-semibold tabular-nums text-slate-900">
               {formatMoney(filteredTotal, currency)}
             </span>
@@ -354,25 +356,21 @@ export function ExpenseTracker({
         {filteredList.length === 0 ? (
           <div className="p-12 text-center">
             <p className="text-sm font-medium text-slate-800">
-              {baseList.length === 0
-                ? `No expenses logged for ${formatMonthLabel(selectedMonth)} yet.`
-                : 'No expenses match your search or category filter.'}
+              {baseList.length === 0 ? t.expenses.emptyMonth : t.expenses.emptyFilter}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Use the form above to record a purchase, or clear your filters.
-            </p>
+            <p className="mt-1 text-xs text-slate-500">{t.expenses.emptyHint}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-                  <th className="px-6 py-3">Date</th>
-                  <th className="px-4 py-3">Description</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Method</th>
-                  <th className="px-4 py-3 text-right">Amount</th>
-                  <th className="px-6 py-3 text-right">Actions</th>
+                  <th className="px-6 py-3">{t.expenses.date}</th>
+                  <th className="px-4 py-3">{t.overview.description}</th>
+                  <th className="px-4 py-3">{t.expenses.category}</th>
+                  <th className="px-4 py-3">{t.expenses.colMethod}</th>
+                  <th className="px-4 py-3 text-right">{t.expenses.amount}</th>
+                  <th className="px-6 py-3 text-right">{t.expenses.colActions}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -386,7 +384,7 @@ export function ExpenseTracker({
                       {entry.note && <p className="text-xs text-slate-500">{entry.note}</p>}
                     </td>
                     <td className="px-4 py-2.5 text-xs text-slate-600 whitespace-nowrap">
-                      {CATEGORY_MAP[entry.category]?.name || entry.category}
+                      {t.categories[entry.category]?.name || entry.category}
                     </td>
                     <td className="px-4 py-2.5 text-xs text-slate-500 whitespace-nowrap">
                       {entry.paymentMethod}

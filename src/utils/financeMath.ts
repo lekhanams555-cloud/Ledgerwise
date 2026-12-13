@@ -124,12 +124,13 @@ export function getMonthKey(date: Date = new Date()): string {
   return `${y}-${m}`;
 }
 
-export function formatMonthLabel(monthKey: string): string {
+export function formatMonthLabel(monthKey: string, language: 'en' | 'kn' | 'hi' = 'en'): string {
   const [yearStr, monthStr] = monthKey.split('-');
   const year = Number(yearStr);
   const month = Number(monthStr);
   if (!year || !month) return monthKey;
-  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(
+  const locale = language === 'kn' ? 'kn-IN' : language === 'hi' ? 'hi-IN' : 'en-US';
+  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
     new Date(year, month - 1, 1)
   );
 }
